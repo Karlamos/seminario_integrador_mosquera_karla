@@ -5,7 +5,7 @@ from pydantic import BaseModel, EmailStr, Field
 class RegisterIn(BaseModel):
     username: str = Field(max_length=150)
     email: EmailStr
-    password: str = Field(min_length=8)
+    password: str
     password2: str
 
 
@@ -46,5 +46,5 @@ class PasswordResetRequestIn(BaseModel):
 class PasswordResetConfirmIn(BaseModel):
     uid: str
     token: str
-    new_password: str = Field(min_length=8)
+    new_password: str 
     new_password2: str

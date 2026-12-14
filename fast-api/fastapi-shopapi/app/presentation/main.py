@@ -8,6 +8,7 @@ from app.presentation.api.error_handlers import register_exception_handlers
 from app.presentation.api.routers import auth, debug, health
 from contextlib import asynccontextmanager
 from app.infrastructure.db.database import create_tables
+from app.presentation.api.routers import auth, categories, debug, health
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -45,3 +46,4 @@ app.include_router(auth.router, prefix="/api")
 
 settings.MEDIA_ROOT.mkdir(parents=True, exist_ok=True)
 app.mount(settings.MEDIA_URL, StaticFiles(directory=settings.MEDIA_ROOT), name="media")
+app.include_router(categories.router, prefix="/api")
