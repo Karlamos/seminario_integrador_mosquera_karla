@@ -15,6 +15,15 @@ from app.infrastructure.db.database import get_db
 from app.infrastructure.persistence.user_repository_impl import SqlAlchemyUserRepository
 from app.infrastructure.security.bcrypt_password_hasher import BcryptPasswordHasher
 from app.infrastructure.security.jose_token_service import JoseTokenService
+from app.application.use_cases.auth.confirm_password_reset import ConfirmPasswordResetUseCase
+from app.application.use_cases.auth.request_password_reset import RequestPasswordResetUseCase
+from app.domain.repositories.password_reset_repository import PasswordResetRepository
+from app.domain.services.email_sender import EmailSender
+from app.infrastructure.config import settings
+from app.infrastructure.email.console_smtp_email_sender import ConsoleSmtpEmailSender
+from app.infrastructure.persistence.password_reset_repository_impl import (
+    SqlAlchemyPasswordResetRepository,
+)
 
 __all__ = ["get_db"]
 
@@ -56,3 +65,30 @@ def get_login_use_case(
     tokens: TokenService = Depends(get_token_service),
 ) -> LoginUseCase:
     return LoginUseCase(users, hasher, tokens)
+
+    _email_sender = ConsoleSmtpEmailSender()
+
+
+def get_email_sender() -> EmailSender:
+    return _email_sender
+
+
+def get_password_reset_repository(db: Session = Depends(get_db)) -> PasswordResetRepository:
+    return SqlAlchemyPasswordResetRepository(db)
+
+
+def get_request_password_reset_use_case(
+    users: UserRepository = Depends(get_user_repository),
+    reset_tokens: PasswordResetRepository = Depends(get_password_reset_repository),
+) -> RequestPasswordResetUseCase:
+    return RequestPasswordResetUseCase(
+        users, reset_tokens, frontend_url=settings.FRONTEND_URL, debug=settings.debug
+    )
+
+
+def get_confirm_password_reset_use_case(
+    users: UserRepository = Depends(get_user_repository),
+    reset_tokens: PasswordResetRepository = Depends(get_password_reset_repository),
+    hasher: PasswordHasher = Depends(get_password_hasher),
+) -> ConfirmPasswordResetUseCase:
+    return ConfirmPasswordResetUseCase(users, reset_tokens, hasher)

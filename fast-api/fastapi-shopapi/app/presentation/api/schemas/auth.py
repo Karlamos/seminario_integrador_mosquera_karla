@@ -38,3 +38,13 @@ class TokenVerifyIn(BaseModel):
 
 class LogoutIn(BaseModel):
     refresh: str | None = None
+
+class PasswordResetRequestIn(BaseModel):
+    email: EmailStr
+
+
+class PasswordResetConfirmIn(BaseModel):
+    uid: str
+    token: str
+    new_password: str = Field(min_length=8)
+    new_password2: str
